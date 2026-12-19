@@ -1,6 +1,7 @@
 // Configuration publique du client web Supabase.
-// Remplir ces deux valeurs après création du projet Supabase.
-// La clé anon est destinée au navigateur ; ne jamais y mettre service_role.
+// À compléter après la création du projet.
+// SUPABASE_ANON_KEY accepte la clé publique Publishable (sb_publishable_...) ou l'ancienne clé anon.
+// Ne jamais mettre ici une clé Secret (sb_secret_ / service_role), un mot de passe ou un secret.
 window.FIED_CONFIG = {
   SUPABASE_URL: "",
   SUPABASE_ANON_KEY: "",
