@@ -424,8 +424,9 @@
 
   function printCertificate(cert) {
     if (!cert) return;
-    const win = window.open("","_blank","noopener,noreferrer");
+    const win = window.open("","_blank");
     if (!win) { alert("Autorisez les fenêtres contextuelles pour imprimer l'attestation."); return; }
+    win.opener = null;
     const logo = new URL("assets/images/fied-pro-logo.svg",window.location.href).href;
     const fullName = escapeHtml(cert.full_name_snapshot);
     const certNo = escapeHtml(cert.certificate_number);
