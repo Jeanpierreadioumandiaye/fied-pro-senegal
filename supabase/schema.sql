@@ -172,6 +172,27 @@ as $$
   );
 $$;
 
+-- Tout nouveau cours publié est automatiquement accessible aux candidats déjà validés.
+create or replace function public.fied_enroll_approved_candidates_on_new_course()
+returns trigger language plpgsql security definer set search_path=public
+as $
+begin
+  if new.is_published then
+    insert into public.fied_course_enrollments(course_id,user_id)
+    select new.id,a.user_id
+    from public.fied_candidate_applications a
+    where a.status='approved' and a.payment_verified=true
+    on conflict(course_id,user_id) do nothing;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists fied_auto_enroll_approved_candidates on public.fied_courses;
+create trigger fied_auto_enroll_approved_candidates
+after insert or update of is_published on public.fied_courses
+for each row execute procedure public.fied_enroll_approved_candidates_on_new_course();
+
 create or replace function public.fied_submit_payment_reference(p_reference text)
 returns jsonb language plpgsql security definer set search_path=public
 as $$
@@ -227,8 +248,16 @@ $$;
 
 create or replace function public.fied_submit_test(p_test_id uuid,p_answers jsonb)
 returns jsonb language plpgsql security definer set search_path=public
-as $$
-declare v_total integer; v_correct integer; v_score numeric(5,2); v_pass boolean; v_mark integer; v_attempt uuid;
+as $
+declare
+  v_total integer;
+  v_answer_count integer;
+  v_unique_count integer;
+  v_correct integer;
+  v_score numeric(5,2);
+  v_pass boolean;
+  v_mark integer;
+  v_attempt uuid;
 begin
   if auth.uid() is null or not public.fied_candidate_is_approved() then raise exception 'Votre candidature doit être validée pour accéder aux évaluations.'; end if;
   if not exists (
@@ -242,6 +271,17 @@ begin
   if jsonb_typeof(p_answers)<>'array' or jsonb_array_length(p_answers)<>v_total then
     raise exception 'Veuillez répondre à toutes les questions.';
   end if;
+  select count(*),count(distinct a.question_id)
+    into v_answer_count,v_unique_count
+  from jsonb_to_recordset(p_answers) as a(question_id uuid,selected_option smallint);
+  if v_answer_count<>v_total or v_unique_count<>v_total then
+    raise exception 'Chaque question doit recevoir une réponse unique.';
+  end if;
+  if exists (
+    select 1 from jsonb_to_recordset(p_answers) as a(question_id uuid,selected_option smallint)
+    left join public.fied_test_questions q on q.id=a.question_id and q.test_id=p_test_id
+    where q.id is null
+  ) then raise exception 'Une réponse ne correspond pas à cette évaluation.'; end if;
   select count(*) into v_correct
   from jsonb_to_recordset(p_answers) as a(question_id uuid,selected_option smallint)
   join public.fied_test_questions q on q.id=a.question_id and q.test_id=p_test_id
@@ -252,7 +292,7 @@ begin
   values(p_test_id,auth.uid(),v_score,v_correct,v_total,v_pass) returning id into v_attempt;
   return jsonb_build_object('attempt_id',v_attempt,'score',v_score,'correct',v_correct,'total',v_total,'passed',v_pass,'pass_mark',v_mark);
 end;
-$$;
+$;
 
 create or replace function public.fied_admin_issue_certificate(p_user_id uuid)
 returns jsonb language plpgsql security definer set search_path=public
