@@ -1,18 +1,40 @@
-# FIED PRO SENEGAL — démarrage
+# FIED PRO SENEGAL
 
-Prototype de l'interface publique : présentation, parcours candidat, préinscription de démonstration et zone de vérification fictive.
+Plateforme de professionnalisation des enquêteurs de terrain : candidature, paiement de dossier, validation administrative, formation, évaluations et attestations.
 
-## Publication GitHub Pages
-1. Créer le dépôt `fied-pro-senegal`.
-2. Ajouter tous les fichiers à la racine du dépôt.
-3. Aller dans **Settings → Pages**.
-4. Choisir **Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
-5. GitHub affichera l'adresse publique du site après publication.
+## Fonctionnalités préparées
 
-## Limites importantes
-Cette version est une maquette front-end. Elle n'enregistre pas les candidatures, ne traite aucun paiement et ne délivre aucune certification réelle. Ne collectez pas de données personnelles avec cette version.
+- Site vitrine au style ivoire et vert, avec le logo officiel FIED PRO SENEGAL.
+- Candidature et authentification par e-mail et mot de passe via Supabase.
+- Espace candidat et espace administrateur.
+- Frais de dossier : **500 FCFA** via [le lien officiel Wave](https://pay.wave.com/m/M_sn_z1g3MARbvwGb/c/sn/).
+- Validation manuelle du paiement et des candidatures par l'administrateur.
+- 10 cours pédagogiques détaillés et 10 évaluations de 5 questions chacune.
+- Ajout de supports de cours par l'administrateur.
+- Modèle d'attestation personnalisé et vérification par numéro.
 
-## Étapes suivantes
-Connecter Supabase (authentification, base de données et politiques RLS), ajouter un backend sécurisé pour les examens, intégrer le paiement Wave avec confirmation serveur, puis générer des attestations PDF et QR codes reliés à un registre officiel.
+## Publication du site
 
-Ne jamais publier de clé secrète, clé `service_role`, mot de passe ou donnée personnelle dans le dépôt.
+Le dépôt est configuré pour GitHub Pages depuis la branche `main`, dossier `/(root)`.
+
+Adresse publique : https://jeanpierreadioumandiaye.github.io/fied-pro-senegal/
+
+## Mise en service Supabase
+
+Les fonctions de compte, de candidature, de validation, de cours, d'examen et d'attestation nécessitent le raccordement du projet Supabase.
+
+Lire le guide détaillé : **[SUPABASE_SETUP.md](SUPABASE_SETUP.md)**.
+
+Ordre d'exécution dans Supabase SQL Editor :
+1. `supabase/schema.sql`
+2. `supabase/seed.sql`
+
+Compléter ensuite `assets/js/config.js` avec le Project URL, la clé publique Publishable/anon et l'adresse e-mail administrateur.
+
+## Sécurité et limites
+
+- N'inscrire aucun mot de passe, clé secrète Supabase ou clé `service_role` dans GitHub.
+- Le site utilise uniquement la clé publique Supabase et les règles RLS.
+- Le paiement Wave est lancé par un lien ; sa confirmation reste manuelle dans l'espace administrateur.
+- La signature présente sur l'attestation est actuellement textuelle (« FIED PRO SENEGAL — Service de la certification »). La signature manuscrite et le statut officiel de l'attestation devront être confirmés par le responsable habilité.
+- Les contenus pédagogiques initiaux sont un socle de formation à faire relire et valider par l'équipe pédagogique avant toute certification professionnelle.
